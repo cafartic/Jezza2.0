@@ -16,8 +16,8 @@ import { MatchCard } from "@/components/MatchCard";
 import { MatchCardSkeleton } from "@/components/SkeletonLoader";
 import { StripedHeader } from "@/components/StripedHeader";
 import { useTipping } from "@/context/TippingContext";
-import { getMatches } from "@workspace/api-client-react";
-import type { Match } from "@workspace/api-client-react";
+import { fetchMatches } from "@/services/afl";
+import type { Match } from "@/services/afl";
 
 const ROUNDS = ["Round 1", "Round 2", "Round 3", "Round 4", "Round 5", "Round 6"];
 
@@ -26,9 +26,11 @@ export default function TipsScreen() {
   const [selectedRound, setSelectedRound] = useState("Round 1");
   const { stats, tips } = useTipping();
 
+  const roundNum = parseInt(selectedRound.replace(/\D/g, "")) || 1;
+
   const { data: matches, isLoading, isError, refetch, isRefetching } = useQuery({
-    queryKey: ["matches", selectedRound],
-    queryFn: () => getMatches({ round: selectedRound }),
+    queryKey: ["matches", roundNum],
+    queryFn: () => fetchMatches(roundNum),
   });
 
   const tippedCount = matches ? matches.filter((m: Match) => tips[m.id]).length : 0;

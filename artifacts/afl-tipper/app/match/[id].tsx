@@ -19,8 +19,8 @@ import { InjuryList } from "@/components/InjuryList";
 import { ConfidenceMeter } from "@/components/ConfidenceMeter";
 import { SkeletonLoader } from "@/components/SkeletonLoader";
 import { useTipping } from "@/context/TippingContext";
-import { getMatches, getMatchTip } from "@workspace/api-client-react";
-import type { Match, TipRecommendation } from "@workspace/api-client-react";
+import { fetchMatches, generateTip } from "@/services/afl";
+import type { Match, TipRecommendation } from "@/services/afl";
 
 function SectionCard({ title, icon, children }: { title: string; icon: string; children: React.ReactNode }) {
   return (
@@ -154,20 +154,17 @@ export default function MatchDetailScreen() {
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
   const { getTip, setTip, removeTip } = useTipping();
 
-  const round = id?.split("-")[1] || "Round 3";
+  const roundNum = parseInt(id?.split("-")[1] || "1") || 1;
 
   const { data: matches, isLoading: matchLoading } = useQuery({
-    queryKey: ["matches", round],
-    queryFn: () => getMatches({ round }),
-  });
-
-  const { data: tip, isLoading: tipLoading } = useQuery({
-    queryKey: ["tip", id],
-    queryFn: () => getMatchTip(id!),
-    enabled: !!id,
+    queryKey: ["matches", roundNum],
+    queryFn: () => fetchMatches(roundNum),
   });
 
   const match: Match | undefined = matches?.find((m: Match) => m.id === id);
+
+  const tip: TipRecommendation | undefined = match ? generateTip(match) : undefined;
+  const tipLoading = matchLoading;
   const myTip = match ? getTip(match.id) : undefined;
 
   const handleTip = (team: string) => {

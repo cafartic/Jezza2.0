@@ -12,7 +12,7 @@ import { Colors } from "@/constants/colors";
 import { TeamLogo } from "@/components/TeamLogo";
 import { FormDots } from "@/components/FormDots";
 import { useTipping } from "@/context/TippingContext";
-import type { Match } from "@workspace/api-client-react";
+import type { Match } from "@/services/afl";
 
 type Props = {
   match: Match;

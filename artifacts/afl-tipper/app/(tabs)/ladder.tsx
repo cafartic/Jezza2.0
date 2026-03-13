@@ -15,8 +15,8 @@ import { StripedHeader } from "@/components/StripedHeader";
 import { FormDots } from "@/components/FormDots";
 import { TeamLogo } from "@/components/TeamLogo";
 import { SkeletonLoader } from "@/components/SkeletonLoader";
-import { getStandings } from "@workspace/api-client-react";
-import type { StandingEntry } from "@workspace/api-client-react";
+import { fetchStandings } from "@/services/afl";
+import type { StandingEntry } from "@/services/afl";
 
 function PositionBadge({ position }: { position: number }) {
   const isTop4 = position <= 4;
@@ -79,7 +79,7 @@ export default function LadderScreen() {
 
   const { data: standings, isLoading, isError, refetch } = useQuery({
     queryKey: ["standings"],
-    queryFn: () => getStandings(),
+    queryFn: () => fetchStandings(),
   });
 
   const renderSkeleton = () => (
