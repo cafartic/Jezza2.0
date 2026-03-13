@@ -1,22 +1,22 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AFL Tipping Dominator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: afl
+    description: AFL tipping data
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +24,58 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /afl/matches:
+    get:
+      operationId: getMatches
+      tags: [afl]
+      summary: Get upcoming AFL matches with odds and tips data
+      parameters:
+        - name: round
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of AFL matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+  /afl/matches/{matchId}/tip:
+    get:
+      operationId: getMatchTip
+      tags: [afl]
+      summary: Get AI-powered tip recommendation for a specific match
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: AI tip recommendation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TipRecommendation"
+  /afl/standings:
+    get:
+      operationId: getStandings
+      tags: [afl]
+      summary: Get current AFL ladder/standings
+      responses:
+        "200":
+          description: AFL ladder
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StandingEntry"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +85,206 @@ components:
           type: string
       required:
         - status
-
+    TeamOdds:
+      type: object
+      properties:
+        team:
+          type: string
+        odds:
+          type: number
+        impliedProbability:
+          type: number
+      required:
+        - team
+        - odds
+        - impliedProbability
+    InjuryReport:
+      type: object
+      properties:
+        player:
+          type: string
+        status:
+          type: string
+          enum: [out, doubtful, questionable, probable]
+        injury:
+          type: string
+      required:
+        - player
+        - status
+        - injury
+    FormRecord:
+      type: object
+      properties:
+        last5:
+          type: array
+          items:
+            type: string
+            enum: [W, L, D]
+        winRate:
+          type: number
+      required:
+        - last5
+        - winRate
+    Match:
+      type: object
+      properties:
+        id:
+          type: string
+        round:
+          type: string
+        homeTeam:
+          type: string
+        awayTeam:
+          type: string
+        venue:
+          type: string
+        dateTime:
+          type: string
+        homeOdds:
+          $ref: "#/components/schemas/TeamOdds"
+        awayOdds:
+          $ref: "#/components/schemas/TeamOdds"
+        homeForm:
+          $ref: "#/components/schemas/FormRecord"
+        awayForm:
+          $ref: "#/components/schemas/FormRecord"
+        homeInjuries:
+          type: array
+          items:
+            $ref: "#/components/schemas/InjuryReport"
+        awayInjuries:
+          type: array
+          items:
+            $ref: "#/components/schemas/InjuryReport"
+        expertTips:
+          type: object
+          properties:
+            homePercent:
+              type: number
+            awayPercent:
+              type: number
+            totalExperts:
+              type: integer
+          required:
+            - homePercent
+            - awayPercent
+            - totalExperts
+        publicTips:
+          type: object
+          properties:
+            homePercent:
+              type: number
+            awayPercent:
+              type: number
+          required:
+            - homePercent
+            - awayPercent
+        headToHead:
+          type: object
+          properties:
+            homeWins:
+              type: integer
+            awayWins:
+              type: integer
+            draws:
+              type: integer
+            lastResult:
+              type: string
+          required:
+            - homeWins
+            - awayWins
+            - draws
+            - lastResult
+        weather:
+          type: object
+          properties:
+            condition:
+              type: string
+            tempCelsius:
+              type: number
+            windKph:
+              type: number
+          required:
+            - condition
+            - tempCelsius
+            - windKph
+        status:
+          type: string
+          enum: [upcoming, live, completed]
+      required:
+        - id
+        - round
+        - homeTeam
+        - awayTeam
+        - venue
+        - dateTime
+        - homeOdds
+        - awayOdds
+        - homeForm
+        - awayForm
+        - homeInjuries
+        - awayInjuries
+        - expertTips
+        - publicTips
+        - headToHead
+        - weather
+        - status
+    TipRecommendation:
+      type: object
+      properties:
+        matchId:
+          type: string
+        recommendedTeam:
+          type: string
+        confidence:
+          type: number
+        reasoning:
+          type: string
+        keyFactors:
+          type: array
+          items:
+            type: string
+        riskLevel:
+          type: string
+          enum: [low, medium, high]
+      required:
+        - matchId
+        - recommendedTeam
+        - confidence
+        - reasoning
+        - keyFactors
+        - riskLevel
+    StandingEntry:
+      type: object
+      properties:
+        position:
+          type: integer
+        team:
+          type: string
+        played:
+          type: integer
+        wins:
+          type: integer
+        losses:
+          type: integer
+        draws:
+          type: integer
+        percentage:
+          type: number
+        points:
+          type: integer
+        form:
+          type: array
+          items:
+            type: string
+            enum: [W, L, D]
+      required:
+        - position
+        - team
+        - played
+        - wins
+        - losses
+        - draws
+        - percentage
+        - points
+        - form

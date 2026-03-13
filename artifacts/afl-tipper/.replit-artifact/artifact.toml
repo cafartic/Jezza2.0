@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "AFL Tipping Dominator"
+version = "1.0.0"
+id = "artifacts/afl-tipper"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+localPort = 23571
+name = "expo"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/afl-tipper run dev"
+
+[services.env]
+PORT = "23571"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/afl-tipper", "run", "build"]
+run = ["pnpm", "--filter", "@workspace/afl-tipper", "run", "serve"]
