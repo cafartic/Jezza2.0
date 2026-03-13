@@ -7,6 +7,7 @@ import {
   Pressable,
   RefreshControl,
   Platform,
+  Image,
 } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { Feather } from "@expo/vector-icons";
@@ -125,6 +126,15 @@ export default function TipsScreen() {
       <StripedHeader
         title="Jezza 2.0"
         subtitle={`${selectedRound} · ${stats.correct}/${stats.total > 0 ? stats.total - stats.pending : 0} correct`}
+        rightElement={
+          <View style={styles.jezzaFrame}>
+            <Image
+              source={require("@/assets/images/jezza.png")}
+              style={styles.jezzaImage}
+              resizeMode="cover"
+            />
+          </View>
+        }
       />
 
       <FlatList
@@ -248,5 +258,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_600SemiBold",
     color: Colors.white,
+  },
+  jezzaFrame: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    borderWidth: 2,
+    borderColor: Colors.white,
+    overflow: "hidden",
+    marginBottom: 2,
+  },
+  jezzaImage: {
+    width: "100%",
+    height: "100%",
   },
 });
