@@ -271,6 +271,20 @@ async function parseSuccessBody(
   }
 }
 
+// Prepend the API base URL for relative paths (needed for Expo Go on mobile
+// and Expo web on a different subdomain than the API server).
+function resolveApiUrl(input: RequestInfo | URL): RequestInfo | URL {
+  const apiBase =
+    typeof process !== "undefined" ? process.env.EXPO_PUBLIC_API_URL : undefined;
+
+  if (!apiBase) return input;
+
+  if (typeof input === "string" && input.startsWith("/")) {
+    return `${apiBase.replace(/\/$/, "")}${input}`;
+  }
+  return input;
+}
+
 export async function customFetch<T = unknown>(
   input: RequestInfo | URL,
   options: CustomFetchOptions = {},
@@ -282,6 +296,8 @@ export async function customFetch<T = unknown>(
   if (init.body != null && (method === "GET" || method === "HEAD")) {
     throw new TypeError(`customFetch: ${method} requests cannot have a body.`);
   }
+
+  input = resolveApiUrl(input);
 
   const headers = mergeHeaders(isRequest(input) ? input.headers : undefined, headersInit);
 
