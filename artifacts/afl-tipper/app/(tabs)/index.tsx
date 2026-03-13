@@ -23,7 +23,7 @@ const ROUNDS = ["Round 1", "Round 2", "Round 3", "Round 4", "Round 5", "Round 6"
 
 export default function TipsScreen() {
   const insets = useSafeAreaInsets();
-  const [selectedRound, setSelectedRound] = useState("Round 3");
+  const [selectedRound, setSelectedRound] = useState("Round 1");
   const { stats, tips } = useTipping();
 
   const { data: matches, isLoading, isError, refetch, isRefetching } = useQuery({
