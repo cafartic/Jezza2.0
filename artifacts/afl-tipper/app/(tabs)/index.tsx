@@ -123,7 +123,7 @@ export default function TipsScreen() {
   return (
     <View style={[styles.container, { backgroundColor: Colors.background }]}>
       <StripedHeader
-        title="AFL Tips"
+        title="Jezza 2.0"
         subtitle={`${selectedRound} · ${stats.correct}/${stats.total > 0 ? stats.total - stats.pending : 0} correct`}
       />
 
